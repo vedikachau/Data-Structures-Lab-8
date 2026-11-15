@@ -1,6 +1,7 @@
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
+
     // add six to a number
     public static int addSix(int a){
         return a + 6;
@@ -17,4 +18,142 @@ public class Main {
             IO.println("i = " + Main.addSix(i));
         }
     }
+
+    record Spot(String name, double latitude, double longitude) {};
+
+    static Spot randomSpot(){
+        String s = "";
+        for(int i=0; i<4;i++){
+            char c = (char) ((Math.random()*26)+97);
+            s+=c;
+        }
+
+        //latitude is -90 to 90 and longitude is -180 to 180
+        double randomNumLat = (Math.random()*2)-1;
+        double latradians = Math.asin(randomNumLat);
+        double lat = (int) Math.toDegrees(latradians);
+
+        double longit = (Math.random() * 360) -180;
+
+        return new Spot(s, lat, longit);
+    }
+
+    int compareTo(Spot spot1){
+        //just for longitude
+        if(spot1.longitude < this.longitude){
+            return -1;
+        }
+        else if(spot1.longitude == this.longitude){
+            return 0;
+        }
+        else{
+            return 1;
+        }
+    }
+
+    //generic binary search tree for insert, delete, search
+    record bSTree<T>(T val, bSTree<T> left, bSTree<T> right) {};
+
+    static <T>bSTree insert(bSTree<T> t, T val){
+        switch(t){
+            case null: return new bSTree(val, null, null);
+            case bSTree<T>(T v, bSTree<T> l, bSTree<T> r):
+                if(v.compareTo(val) < 0){
+                    return new bSTree<T>(v, insert(l, val), r);
+                } else{
+                    return new bSTree<T>(v, l, insert(r, val));
+                }
+        }
+    }
+
+    static <T>T search(bSTree<T> t, T val){
+        switch(t){
+            case null: return null;
+            case bSTree<T>(T v, bSTree<T> l, bSTree<T> r):
+                if(v.compareTo(val) == 0){
+                    return v;
+                } else if (v.compareTo(val) < 0){
+                    return search(l, val);
+                } else{
+                    return search(r, val);
+                }
+        }
+    }
+
+    static <T>T findGreatest(bSTree<T> t){
+        switch(t){
+            case null: return null;
+            case bSTree<T>(T v, bSTree<T> l, bSTree<T> r):
+                //once it hits the left side leaf
+                if(r==null){
+                    return v;
+                }
+                return findGreatest(r);
+        }
+    }
+
+    static <T>bSTree delete(bSTree<T> t, T val){
+        //replace root with the value of the greatest of left subtree, replace greatest of left subtree with its left child
+        switch(t){
+            case null: return null;
+            case bSTree<T>(T v, bSTree<T> l, bSTree<T> r):
+                if(v.compareTo(val) == 0){
+                    //this is the one you wanna delete
+                    //so think about the 3 cases, if no child, then just get rid of it
+                    if(l==null && r==null){
+                        return null;
+                    }
+                    //if one child, replace the val with the child and make child null
+                    else if(l==null && r!=null || r==null && l!=null){
+                        if(r!=null){
+                            return r;
+                        }
+                        else{
+                            return l;
+                        }
+                    }
+                    //if two children then find greatest of left subtree. that becomes val, then the greatest becomes null
+                    else if(l!=null && r!=null){
+                        //find greatest of left subtree. that becomes val, then the greatest becomes null
+                        T greatest = findGreatest(l);
+                        return new bSTree<T>(greatest, delete(l, greatest), r);
+                    }
+                } else if (v.compareTo(val) < 0){
+                    return new bSTree<T>(v, delete(l, val), r);
+                } else{
+                    return new bSTree<T>(v, l, delete(r, val));
+                }
+        }
+        return null;
+    }
+
+
+
+
+
+
+    //Create a binary search tree containing a thousand, a hundred thousand,
+    // ten million, and fifty million elements. How long does it take to insert a random element into each of these trees?
+    // Draw a graph of your result.
+
+
+    //Develop the "greatestLowerBound" function, that accepts a binary search tree and a longitude,
+    // and returns the spot in the tree that is closest to the given longitude without going over.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
