@@ -3,7 +3,7 @@
 public class Main {
 
     // add six to a number
-    public static int addSix(int a){
+    public static int addSix(int a) {
         return a + 6;
     }
 
@@ -19,108 +19,110 @@ public class Main {
         }
     }
 
-    record Spot(String name, double latitude, double longitude) {};
+    record Spot(String name, double latitude, double longitude) { };
 
-    static Spot randomSpot(){
+    static Spot randomSpot() {
         String s = "";
-        for(int i=0; i<4;i++){
-            char c = (char) ((Math.random()*26)+97);
-            s+=c;
+        for (int i = 0; i < 4; i++) {
+            char c = (char) ((Math.random() * 26) + 97);
+            s += c;
         }
 
         //latitude is -90 to 90 and longitude is -180 to 180
-        double randomNumLat = (Math.random()*2)-1;
+        double randomNumLat = (Math.random() * 2) - 1;
         double latradians = Math.asin(randomNumLat);
         double lat = (int) Math.toDegrees(latradians);
 
-        double longit = (Math.random() * 360) -180;
+        double longit = (Math.random() * 360) - 180;
 
         return new Spot(s, lat, longit);
     }
 
-    int compareTo(Spot spot1){
+    int compareTo(Spot spot1) {
         //just for longitude
-        if(spot1.longitude < this.longitude){
+        if (spot1.longitude < this.longitude) {
             return -1;
-        }
-        else if(spot1.longitude == this.longitude){
+        } else if (spot1.longitude == this.longitude) {
             return 0;
-        }
-        else{
+        } else {
             return 1;
         }
     }
 
     //generic binary search tree for insert, delete, search
-    record bSTree<T>(T val, bSTree<T> left, bSTree<T> right) {};
+    record bSTree<T>(T val, bSTree<T> left, bSTree<T> right) { };
 
-    static <T>bSTree insert(bSTree<T> t, T val){
-        switch(t){
-            case null: return new bSTree(val, null, null);
+    static <T> bSTree insert(bSTree<T> t, T val) {
+        switch (t) {
+            case null:
+                return new bSTree(val, null, null);
             case bSTree<T>(T v, bSTree<T> l, bSTree<T> r):
-                if(v.compareTo(val) < 0){
+                if (v.compareTo(val) < 0) {
                     return new bSTree<T>(v, insert(l, val), r);
-                } else{
+                } else {
                     return new bSTree<T>(v, l, insert(r, val));
                 }
         }
     }
 
-    static <T>T search(bSTree<T> t, T val){
-        switch(t){
-            case null: return null;
+    static <T> T search(bSTree<T> t, T val) {
+        switch (t) {
+            case null:
+                return null;
             case bSTree<T>(T v, bSTree<T> l, bSTree<T> r):
-                if(v.compareTo(val) == 0){
+                if (v.compareTo(val) == 0) {
                     return v;
-                } else if (v.compareTo(val) < 0){
+                } else if (v.compareTo(val) < 0) {
                     return search(l, val);
-                } else{
+                } else {
                     return search(r, val);
                 }
         }
     }
 
-    static <T>T findGreatest(bSTree<T> t){
-        switch(t){
-            case null: return null;
+    static <T> T findGreatest(bSTree<T> t) {
+        switch (t) {
+            case null:
+                return null;
             case bSTree<T>(T v, bSTree<T> l, bSTree<T> r):
                 //once it hits the left side leaf
-                if(r==null){
+                if (r == null) {
                     return v;
                 }
                 return findGreatest(r);
         }
     }
 
-    static <T>bSTree delete(bSTree<T> t, T val){
+    static <T> bSTree delete(bSTree<T> t, T val) {
         //replace root with the value of the greatest of left subtree, replace greatest of left subtree with its left child
-        switch(t){
-            case null: return null;
+        switch (t) {
+            case null:
+                return null;
             case bSTree<T>(T v, bSTree<T> l, bSTree<T> r):
-                if(v.compareTo(val) == 0){
+                if (v.compareTo(val) == 0) {
                     //this is the one you wanna delete
                     //so think about the 3 cases, if no child, then just get rid of it
-                    if(l==null && r==null){
+                    if (l == null && r == null) {
                         return null;
                     }
                     //if one child, replace the val with the child and make child null
-                    else if(l==null && r!=null || r==null && l!=null){
-                        if(r!=null){
+                    else if (l == null && r != null || r == null && l != null) {
+                        if (r != null) {
                             return r;
-                        }
-                        else{
+                        } else {
                             return l;
                         }
                     }
                     //if two children then find greatest of left subtree. that becomes val, then the greatest becomes null
-                    else if(l!=null && r!=null){
+                    else if (l != null && r != null) {
                         //find greatest of left subtree. that becomes val, then the greatest becomes null
+                        //then have to delete greatest from the left
                         T greatest = findGreatest(l);
                         return new bSTree<T>(greatest, delete(l, greatest), r);
                     }
-                } else if (v.compareTo(val) < 0){
+                } else if (v.compareTo(val) < 0) {
                     return new bSTree<T>(v, delete(l, val), r);
-                } else{
+                } else {
                     return new bSTree<T>(v, l, delete(r, val));
                 }
         }
@@ -128,32 +130,43 @@ public class Main {
     }
 
 
-
-
-
-
     //Create a binary search tree containing a thousand, a hundred thousand,
     // ten million, and fifty million elements. How long does it take to insert a random element into each of these trees?
     // Draw a graph of your result.
 
+    bSTree<Spot> tree1 = new bSTree<Spot>(null, null, null);
+
+    void insert1000(){
+        for(int i=0;i<1000;i++){
+            insert(tree1, new randomSpot());
+        }
+    }
+
+    long LLtimeMs(int n) {
+        insert1000();
+        long start = System.nanoTime();
+        insert(tree1, new randomSpot());
+        long end = System.nanoTime();
+        //system.log (end - start) / 1000000
+        return (end - start) / 1000000;
+    }
 
     //Develop the "greatestLowerBound" function, that accepts a binary search tree and a longitude,
     // and returns the spot in the tree that is closest to the given longitude without going over.
 
+    /*<T>Spot greatestLowerBound(bSTree<T> t, double l){
+        //search the tree for a spot of the closest longitude, can't be over
+        //so maybe while the search fails, keep subtracting 1 from the longitude and running search again
+        //but what happens when the search fails?
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+        //can't use search because it compares val, not longitude, need to do compareTo
+        Spot newSpot = new Spot("", 180, l);
+        if(search(t, newSpot)!=null){
+            while(this.compareTo(search(t, newSpot)!=0){
+                return search(t, new Spot("", 180, l-1));
+            }
+        }
+    }*/
 
 
 }
