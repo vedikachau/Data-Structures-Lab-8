@@ -12,7 +12,7 @@ class MainTest {
     @Test
     void compareTo(){
         Main.Spot spot1 = new Main.Spot("", 90, 145);
-        assertEquals(0, spot1.Main.compareTo(new Main.Spot("", 30, 145)));
+        assertEquals(0, spot1.compareTo(new Main.Spot("", 30, 145)));
     }
 
     @Test
@@ -70,6 +70,15 @@ class MainTest {
         Main.delete(tree1, 3);
         assertEquals(new Main.bSTree<Integer>(5,
                 new Main.bSTree<Integer>(2, null, null), new Main.bSTree<Integer>(4, null, null)), tree1);
+    }
+
+    @Test
+    void greatestLowerBound(){
+        Main.bSTree<Main.Spot> tree1 = new Main.bSTree<Main.Spot>(
+                new Main.Spot("", 90, 180), new Main.bSTree<Main.Spot>(
+                        new Main.Spot("", 60, -150), null, null),
+                new Main.bSTree<Main.Spot>(new Main.Spot("", 40, 130), null, null));
+        assertEquals(new Main.Spot("", 60, -150), Main.greatestLowerBound(tree1, 120));
     }
 
 }

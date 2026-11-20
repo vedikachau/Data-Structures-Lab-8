@@ -1,6 +1,7 @@
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
+    private double longitude;
 
     // add six to a number
     public static int addSix(int a) {
@@ -21,6 +22,17 @@ public class Main {
 
     record Spot(String name, double latitude, double longitude) { };
 
+    int compareTo(Spot spot1) {
+        //just for longitude
+        if (spot1.longitude < this.longitude) {
+            return -1;
+        } else if (spot1.longitude == this.longitude) {
+            return 0;
+        } else {
+            return 1;
+        }
+    }
+
     static Spot randomSpot() {
         String s = "";
         for (int i = 0; i < 4; i++) {
@@ -38,16 +50,6 @@ public class Main {
         return new Spot(s, lat, longit);
     }
 
-    int compareTo(Spot spot1) {
-        //just for longitude
-        if (spot1.longitude < this.longitude) {
-            return -1;
-        } else if (spot1.longitude == this.longitude) {
-            return 0;
-        } else {
-            return 1;
-        }
-    }
 
     //generic binary search tree for insert, delete, search
     record bSTree<T>(T val, bSTree<T> left, bSTree<T> right) { };
@@ -114,7 +116,7 @@ public class Main {
                         }
                     }
                     //if two children then find greatest of left subtree. that becomes val, then the greatest becomes null
-                    else if (l != null && r != null) {
+                    else {
                         //find greatest of left subtree. that becomes val, then the greatest becomes null
                         //then have to delete greatest from the left
                         T greatest = findGreatest(l);
@@ -154,19 +156,17 @@ public class Main {
     //Develop the "greatestLowerBound" function, that accepts a binary search tree and a longitude,
     // and returns the spot in the tree that is closest to the given longitude without going over.
 
-    /*<T>Spot greatestLowerBound(bSTree<T> t, double l){
+   static Spot greatestLowerBound(bSTree<Spot> t, double l){
         //search the tree for a spot of the closest longitude, can't be over
         //so maybe while the search fails, keep subtracting 1 from the longitude and running search again
         //but what happens when the search fails?
 
-        //can't use search because it compares val, not longitude, need to do compareTo
         Spot newSpot = new Spot("", 180, l);
-        if(search(t, newSpot)!=null){
-            while(this.compareTo(search(t, newSpot)!=0){
-                return search(t, new Spot("", 180, l-1));
-            }
+        while(search(t, newSpot)!=null){
+            return search(t, new Spot("", 180, l-1));
         }
-    }*/
+        return null;
+    }
 
 
 }
