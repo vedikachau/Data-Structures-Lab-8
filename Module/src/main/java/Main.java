@@ -1,7 +1,6 @@
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
-    private double longitude;
 
     // add six to a number
     public static int addSix(int a) {
@@ -20,46 +19,46 @@ public class Main {
         }
     }
 
-    record Spot(String name, double latitude, double longitude) { };
-
-    int compareTo(Spot spot1) {
-        //just for longitude
-        if (spot1.longitude < this.longitude) {
-            return -1;
-        } else if (spot1.longitude == this.longitude) {
-            return 0;
-        } else {
-            return 1;
-        }
-    }
-
-    static Spot randomSpot() {
-        String s = "";
-        for (int i = 0; i < 4; i++) {
-            char c = (char) ((Math.random() * 26) + 97);
-            s += c;
+    record Spot(String name, double latitude, double longitude) implements Comparable<Spot> {
+        public int compareTo(Spot spot1) {
+            //just for longitude
+            if (spot1.longitude < this.longitude) {
+                return -1;
+            } else if (spot1.longitude == this.longitude) {
+                return 0;
+            } else {
+                return 1;
+            }
         }
 
-        //latitude is -90 to 90 and longitude is -180 to 180
-        double randomNumLat = (Math.random() * 2) - 1;
-        double latradians = Math.asin(randomNumLat);
-        double lat = (int) Math.toDegrees(latradians);
+        public static Spot randomSpot() {
+            String s = "";
+            for (int i = 0; i < 4; i++) {
+                char c = (char) ((Math.random() * 26) + 97);
+                s += c;
+            }
 
-        double longit = (Math.random() * 360) - 180;
+            //latitude is -90 to 90 and longitude is -180 to 180
+            double randomNumLat = Math.random() * 2 - 1;
+            double latradians = Math.asin(randomNumLat);
+            double lat = Math.toDegrees(latradians);
 
-        return new Spot(s, lat, longit);
-    }
+            double longit = (Math.random() * 360) - 180;
+
+            return new Spot(s, lat, longit);
+        }
+    };
 
 
     //generic binary search tree for insert, delete, search
     record bSTree<T>(T val, bSTree<T> left, bSTree<T> right) { };
 
-    static <T> bSTree insert(bSTree<T> t, T val) {
+    static <T extends Comparable<T>> bSTree insert(bSTree<T> t, T val) {
         switch (t) {
             case null:
                 return new bSTree(val, null, null);
             case bSTree<T>(T v, bSTree<T> l, bSTree<T> r):
-                if (v.compareTo(val) < 0) {
+                if (v.compareTo(val) > 0) {
                     return new bSTree<T>(v, insert(l, val), r);
                 } else {
                     return new bSTree<T>(v, l, insert(r, val));
@@ -67,7 +66,7 @@ public class Main {
         }
     }
 
-    static <T> T search(bSTree<T> t, T val) {
+    static <T extends Comparable<T>> T search(bSTree<T> t, T val) {
         switch (t) {
             case null:
                 return null;
@@ -82,7 +81,7 @@ public class Main {
         }
     }
 
-    static <T> T findGreatest(bSTree<T> t) {
+    static <T extends Comparable<T>> T findGreatest(bSTree<T> t) {
         switch (t) {
             case null:
                 return null;
@@ -95,7 +94,7 @@ public class Main {
         }
     }
 
-    static <T> bSTree delete(bSTree<T> t, T val) {
+    static <T extends Comparable<T>> bSTree delete(bSTree<T> t, T val) {
         //replace root with the value of the greatest of left subtree, replace greatest of left subtree with its left child
         switch (t) {
             case null:
@@ -128,7 +127,6 @@ public class Main {
                     return new bSTree<T>(v, l, delete(r, val));
                 }
         }
-        return null;
     }
 
 
@@ -136,18 +134,20 @@ public class Main {
     // ten million, and fifty million elements. How long does it take to insert a random element into each of these trees?
     // Draw a graph of your result.
 
-    bSTree<Spot> tree1 = new bSTree<Spot>(null, null, null);
+    //can't be null
+    static bSTree<Spot> tree1 = new bSTree<Spot>(
+            new Spot("", 90, -148), null, null);
 
-    void insert1000(){
+    static void insert1000(){
         for(int i=0;i<1000;i++){
-            insert(tree1, new randomSpot());
+            bSTree<Spot> tree2 = insert(tree1, Spot.randomSpot());
         }
     }
 
-    long LLtimeMs(int n) {
+    static long LLtimeMs(int n) {
         insert1000();
         long start = System.nanoTime();
-        insert(tree1, new randomSpot());
+        insert(tree1, Spot.randomSpot());
         long end = System.nanoTime();
         //system.log (end - start) / 1000000
         return (end - start) / 1000000;
@@ -157,15 +157,21 @@ public class Main {
     // and returns the spot in the tree that is closest to the given longitude without going over.
 
    static Spot greatestLowerBound(bSTree<Spot> t, double l){
-        //search the tree for a spot of the closest longitude, can't be over
-        //so maybe while the search fails, keep subtracting 1 from the longitude and running search again
-        //but what happens when the search fails?
-
-        Spot newSpot = new Spot("", 180, l);
-        while(search(t, newSpot)!=null){
-            return search(t, new Spot("", 180, l-1));
-        }
-        return null;
+       Spot check = new Spot("", 90, l);
+       Spot bestSpot;
+       switch (t) {
+           case null:
+               return null;
+           case bSTree<Spot>(Spot v, bSTree<Spot> le, bSTree<Spot> r):
+               if (v.compareTo(check) == 0) {
+                   return v;
+               } else if (v.compareTo(check) < 0) {
+                   bestSpot = greatestLowerBound(le, l);
+               } else {
+                   bestSpot = greatestLowerBound(r, l);
+               }
+               return bestSpot;
+       }
     }
 
 

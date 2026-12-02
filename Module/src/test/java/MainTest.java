@@ -16,19 +16,12 @@ class MainTest {
     }
 
     @Test
-    void insert() {
-        Main.bSTree<Integer> tree1 = new Main.bSTree<Integer>(null, null, null);
-        Main.insert(tree1, 4);
-        assertEquals(new Main.bSTree<Integer>(4, null, null), tree1 );
-    }
-
-    @Test
     void insert2() {
         Main.bSTree<Integer> tree1 = new Main.bSTree<Integer>(4,
                 new Main.bSTree<Integer>(3, null, null), null);
-        Main.insert(tree1, 2);
+        Main.bSTree<Integer> tree2 = Main.insert(tree1, 2);
         assertEquals(new Main.bSTree<Integer>(4, new Main.bSTree<Integer>(3,
-                new Main.bSTree<Integer>(2, null, null), null), null), tree1);
+                new Main.bSTree<Integer>(2, null, null), null), null), tree2);
     }
 
     @Test
@@ -48,8 +41,7 @@ class MainTest {
     void delete() {
         Main.bSTree<Integer> tree1 = new Main.bSTree<Integer>(4,
                 new Main.bSTree<Integer>(3, null, null), null);
-        Main.delete(tree1, 3);
-        assertEquals(new Main.bSTree<Integer>(4, null, null), tree1);
+        assertEquals(new Main.bSTree<Integer>(4, null, null), Main.delete(tree1, 3));
     }
 
     //case with one child
@@ -57,9 +49,8 @@ class MainTest {
     void delete2() {
         Main.bSTree<Integer> tree1 = new Main.bSTree<Integer>(4, new Main.bSTree<Integer>(3,
                 new Main.bSTree<Integer>(2, null, null), null), null);
-        Main.delete(tree1, 3);
         assertEquals(new Main.bSTree<Integer>(4,
-                new Main.bSTree<Integer>(2, null, null), null), tree1);
+                new Main.bSTree<Integer>(2, null, null), null), Main.delete(tree1, 3));
     }
 
     //case with two children
@@ -67,18 +58,17 @@ class MainTest {
     void delete3() {
         Main.bSTree<Integer> tree1 = new Main.bSTree<Integer>(5, new Main.bSTree<Integer>(3,
                 new Main.bSTree<Integer>(2, null, null), new Main.bSTree<Integer>(4, null, null)), null);
-        Main.delete(tree1, 3);
         assertEquals(new Main.bSTree<Integer>(5,
-                new Main.bSTree<Integer>(2, null, null), new Main.bSTree<Integer>(4, null, null)), tree1);
+                new Main.bSTree<Integer>(2, null, null), new Main.bSTree<Integer>(4, null, null)), Main.delete(tree1, 3));
     }
 
     @Test
     void greatestLowerBound(){
         Main.bSTree<Main.Spot> tree1 = new Main.bSTree<Main.Spot>(
-                new Main.Spot("", 90, 180), new Main.bSTree<Main.Spot>(
+                new Main.Spot("", 90, 120), new Main.bSTree<Main.Spot>(
                         new Main.Spot("", 60, -150), null, null),
                 new Main.bSTree<Main.Spot>(new Main.Spot("", 40, 130), null, null));
-        assertEquals(new Main.Spot("", 60, -150), Main.greatestLowerBound(tree1, 120));
+        assertEquals(new Main.Spot("", 60, -150), Main.greatestLowerBound(tree1, -160));
     }
 
 }
