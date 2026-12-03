@@ -17,6 +17,22 @@ public class Main {
             // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
             IO.println("i = " + Main.addSix(i));
         }
+
+        //first was outputting weird so have to do warm up round first.
+        for (int round = 0; round < 5; round++) {
+            bSTree<Spot> small = insertn(1000);
+            bSTree<Spot> medium = insertn(100000);
+            LLtimeMs(small, 5000);
+            LLtimeMs(medium, 5000);
+        }
+
+        int[] sizes = {1000, 100000, 10000000};
+        for(int n: sizes){
+            bSTree<Spot> tree = insertn(n);
+            IO.println("Size: " + n + ", Time: " + LLtimeMs(tree, 1000));
+        }
+
+
     }
 
     record Spot(String name, double latitude, double longitude) implements Comparable<Spot> {
@@ -53,12 +69,12 @@ public class Main {
     //generic binary search tree for insert, delete, search
     record bSTree<T>(T val, bSTree<T> left, bSTree<T> right) { };
 
-    static <T extends Comparable<T>> bSTree insert(bSTree<T> t, T val) {
+    static <T extends Comparable<T>> bSTree<T> insert(bSTree<T> t, T val) {
         switch (t) {
             case null:
                 return new bSTree(val, null, null);
             case bSTree<T>(T v, bSTree<T> l, bSTree<T> r):
-                if (v.compareTo(val) > 0) {
+                if (v.compareTo(val) < 0) {
                     return new bSTree<T>(v, insert(l, val), r);
                 } else {
                     return new bSTree<T>(v, l, insert(r, val));
@@ -94,7 +110,7 @@ public class Main {
         }
     }
 
-    static <T extends Comparable<T>> bSTree delete(bSTree<T> t, T val) {
+    static <T extends Comparable<T>> bSTree<T> delete(bSTree<T> t, T val) {
         //replace root with the value of the greatest of left subtree, replace greatest of left subtree with its left child
         switch (t) {
             case null:
@@ -134,23 +150,24 @@ public class Main {
     // ten million, and fifty million elements. How long does it take to insert a random element into each of these trees?
     // Draw a graph of your result.
 
-    //can't be null
-    static bSTree<Spot> tree1 = new bSTree<Spot>(
-            new Spot("", 90, -148), null, null);
-
-    static void insert1000(){
-        for(int i=0;i<1000;i++){
-            bSTree<Spot> tree2 = insert(tree1, Spot.randomSpot());
+    static bSTree<Spot> insertn(int n){
+        bSTree<Spot> tree1 = null;
+        for(int i=0;i<n;i++){
+            tree1 = insert(tree1, Spot.randomSpot());
         }
+        return tree1;
     }
 
-    static long LLtimeMs(int n) {
-        insert1000();
-        long start = System.nanoTime();
-        insert(tree1, Spot.randomSpot());
-        long end = System.nanoTime();
-        //system.log (end - start) / 1000000
-        return (end - start) / 1000000;
+    //take the avergae over multiple trials
+    static long LLtimeMs(bSTree<Spot> tree, int trials) {
+        long total = 0;
+        for(int i=0;i<trials;i++) {
+            long start = System.nanoTime();
+            tree = insert(tree, Spot.randomSpot());
+            long end = System.nanoTime();
+            total += (end - start);
+        }
+        return total / trials;
     }
 
     //Develop the "greatestLowerBound" function, that accepts a binary search tree and a longitude,
@@ -169,9 +186,15 @@ public class Main {
                    bestSpot = greatestLowerBound(le, l);
                } else {
                    bestSpot = greatestLowerBound(r, l);
+                   if(bestSpot==null){
+                       return v;
+                   }
+                   else{
+                       return bestSpot;
+                   }
                }
-               return bestSpot;
        }
+       return bestSpot;
     }
 
 
